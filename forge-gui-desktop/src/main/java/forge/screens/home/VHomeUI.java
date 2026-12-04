@@ -177,6 +177,17 @@ public enum VHomeUI implements IVTopLevelUI {
         // For each item: Add to its group, and add to the card layout in right panel.
         for (final IVSubmenu<? extends ICDoc> item : allSubmenus) {
             allSubmenuLabels.put(item.getItemEnum(), new LblMenuItem(item));
+            // Commander's Nexus: restrict visible game modes.
+            if (item != VSubmenuConstructed.SINGLETON_INSTANCE
+                    && item != VSubmenuGauntletCommanderQuick.SINGLETON_INSTANCE
+                    && item != VSubmenuGauntletCommanderBuild.SINGLETON_INSTANCE
+                    && item != VSubmenuPreferences.SINGLETON_INSTANCE
+                    && item != VSubmenuAchievements.SINGLETON_INSTANCE
+                    && item != VSubmenuAvatars.SINGLETON_INSTANCE
+                    && item != VSubmenuDownloaders.SINGLETON_INSTANCE
+                    && item != VSubmenuReleaseNotes.SINGLETON_INSTANCE) {
+                continue;
+            }
             allGroupPanels.get(item.getGroupEnum()).add(
                     allSubmenuLabels.get(item.getItemEnum()), "w 100%!, h 30px!, gap 0 0 1px 1px");
         }
@@ -184,6 +195,9 @@ public enum VHomeUI implements IVTopLevelUI {
         // For each group: add its title, then its panel, then "click" if necessary.
         for (final EMenuGroup e : allGroupPanels.keySet()) {
             allGroupLabels.put(e, new LblGroup(e));
+            if (allGroupPanels.get(e).getComponentCount() == 0) {
+                continue;
+            }
             pnlSubmenus.add(allGroupLabels.get(e), "w 100%!, h 30px!, gap 0 0 3px 3px");
             pnlSubmenus.add(allGroupPanels.get(e), "w 100%!, gap 0 0 0 0");
 
