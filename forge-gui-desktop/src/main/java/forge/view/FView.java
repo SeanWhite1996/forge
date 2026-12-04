@@ -90,7 +90,7 @@ public enum FView {
 
 	FView() {
 		frmSplash = new SplashFrame();
-		frmDocument.setTitle("Forge: " + BuildInfo.getVersionString());
+		frmDocument.setTitle("Commander's Nexus: " + BuildInfo.getVersionString());
 		JOptionPane.setRootFrame(frmDocument);
 	}
 

@@ -96,7 +96,7 @@ public class SplashFrame extends JFrame {
         this.setLocationRelativeTo(null);
         this.setResizable(false);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setTitle("Loading Forge...");
+        this.setTitle("Loading Commander's Nexus...");
 
         // Insert JPanel to hold content above background
         final JPanel pnlContent = new JPanel();
