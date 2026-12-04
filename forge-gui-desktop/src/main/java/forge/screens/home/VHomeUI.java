@@ -40,7 +40,6 @@ import forge.gui.framework.ICDoc;
 import forge.gui.framework.ILocalRepaint;
 import forge.gui.framework.IVTopLevelUI;
 import forge.localinstance.properties.ForgePreferences.FPref;
-import forge.localinstance.skin.FSkinProp;
 import forge.model.FModel;
 import forge.screens.home.gauntlet.*;
 import forge.screens.home.rogue.VSubmenuRogueMap;
@@ -96,10 +95,14 @@ public enum VHomeUI implements IVTopLevelUI {
     private final PnlDisplay pnlDisplay = new PnlDisplay();
     private final FScrollPanel pnlSubmenus;
 
-    private JLabel lblLogo = new FLabel.Builder()
-        .icon(FSkin.getIcon(FSkinProp.ICO_LOGO))
-        .iconAlignX(SwingConstants.CENTER)
-        .iconInBackground(true).iconScaleFactor(1.0).build();
+    private JLabel lblLogo = new JLabel(
+        new javax.swing.ImageIcon(
+            new javax.swing.ImageIcon(
+                "res/skins/default/nexus_logo.png"
+            ).getImage().getScaledInstance(
+                170, 170, java.awt.Image.SCALE_SMOOTH
+            )
+        ), SwingConstants.CENTER);
 
     /** Starts the guided practice game that teaches a newcomer the basics. */
     private final JLabel lblHowToPlay = new FLabel.Builder()
