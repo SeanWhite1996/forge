@@ -53,7 +53,6 @@ public class FButton extends SkinnedButton implements ILocalRepaint, IButton {
     private SkinImage imgL;
     private SkinImage imgM;
     private SkinImage imgR;
-    private int w, h = 0;
     private boolean allImagesPresent = false;
     private boolean toggle = false;
     private boolean hovered = false;
@@ -241,12 +240,34 @@ public class FButton extends SkinnedButton implements ILocalRepaint, IButton {
             g2d.setComposite(this.disabledComposite);
         }
 
-        w = getWidth();
-        h = getHeight();
+        final int width = getWidth();
+        final int height = getHeight();
 
-        FSkin.drawImage(g2d, imgL, 0, 0, this.h, this.h);
-        FSkin.drawImage(g2d, imgM, this.h, 0, this.w - (2 * this.h), this.h);
-        FSkin.drawImage(g2d, imgR, this.w - this.h, 0, this.h, this.h);
+        Color face = new Color(36, 43, 53);
+        Color border = new Color(73, 81, 93);
+
+        if (!isEnabled()) {
+            face = new Color(48, 54, 65);
+        } else if (getModel().isPressed()) {
+            face = new Color(89, 70, 41);
+            border = new Color(201, 166, 107);
+        } else if (isToggled()) {
+            face = new Color(105, 84, 56);
+            border = new Color(201, 166, 107);
+        } else if (hovered) {
+            face = new Color(53, 61, 73);
+            border = new Color(201, 166, 107);
+        }
+
+        if (isFocusOwner() && isEnabled()) {
+            border = new Color(226, 197, 142);
+        }
+
+        g2d.setColor(face);
+        g2d.fillRoundRect(1, 1, width - 2, height - 2, 8, 8);
+
+        g2d.setColor(border);
+        g2d.drawRoundRect(1, 1, width - 3, height - 3, 8, 8);
 
         super.paintComponent(g);
     }
