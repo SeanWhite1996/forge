@@ -87,7 +87,7 @@ public class VLobby implements ILobbyView {
     private final VariantCheckBox vntVanguard = Iterables.find(vntBoxes, vcb -> vcb.variant == GameType.Vanguard);
 
     private final FComboBoxPanel<Object> cboFormatPanel =
-            new FComboBoxPanel<>(Localizer.getInstance().getMessage("lblFormat") + ":", FormatChoices.get(true));
+            new FComboBoxPanel<>(Localizer.getInstance().getMessage("lblFormat") + ":", java.util.List.<Object>of(GameType.Commander));
     private boolean suppressFormatListener = false;
 
     // Player frame elements
@@ -162,6 +162,11 @@ public class VLobby implements ILobbyView {
 
     public VLobby(final GameLobby lobby) {
         this.lobby = lobby;
+
+        // Commander's Nexus: enforce Commander in local games.
+        if (!lobby.isAllowNetworking() && lobby.hasControl()) {
+            lobby.setFormatChoice(GameType.Commander);
+        }
         // Create controller first — VLobby.update() and render methods rely on a non-null
         // controller. External callers (e.g. CSubmenuOnlineLobby) pick up the same instance
         // via view.getController().
@@ -242,6 +247,7 @@ public class VLobby implements ILobbyView {
         ////////////////////////////////////////////////////////
         //////////////////// Variants Panel ////////////////////
         variantsPanel.setOpaque(false);
+        variantsPanel.setVisible(lobby.isAllowNetworking());
         variantsPanel.add(newLabel(localizer.getMessage("lblVariants")));
         for (final VariantCheckBox vcb : vntBoxes) {
             variantsPanel.add(vcb);
@@ -1263,7 +1269,7 @@ public class VLobby implements ILobbyView {
                 suppressFormatListener = false;
             }
         }
-        cboFormatPanel.setEnabled(lobby.hasControl());
+        cboFormatPanel.setEnabled(lobby.isAllowNetworking() && lobby.hasControl());
         applyDeckListFormat();
     }
 
