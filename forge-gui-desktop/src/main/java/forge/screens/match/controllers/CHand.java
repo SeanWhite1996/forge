@@ -159,7 +159,7 @@ public class CHand implements ICDoc {
         fromZoneX = zoneLocation.x;
         fromZoneY = zoneLocation.y;
         int startWidth, startX, startY;
-        startWidth = 10;
+        startWidth = 48;
         startX = fromZoneX - Math.round(startWidth / 2.0f);
         startY = fromZoneY - Math.round(Math.round(startWidth * forge.view.arcane.CardPanel.ASPECT_RATIO) / 2.0f);
 
@@ -174,7 +174,7 @@ public class CHand implements ICDoc {
             if (Singletons.getView().getFrame().isShowing()) {
                 final CardPanel animationPanel = new CardPanel(matchUI, placeholder.getCard());
                 Animation.moveCard(startX, startY, startWidth, endX, endY, endWidth, animationPanel, placeholder,
-                        layeredPane, 500);
+                        layeredPane, 320);
             }
             else {
                 Animation.moveCard(placeholder);

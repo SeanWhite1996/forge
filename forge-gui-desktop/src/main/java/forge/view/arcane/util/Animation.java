@@ -19,8 +19,7 @@ package forge.view.arcane.util;
 
 import java.awt.Container;
 import java.awt.EventQueue;
-import java.util.Timer;
-import java.util.TimerTask;
+import javax.swing.Timer;
 
 import javax.swing.JLayeredPane;
 
@@ -36,69 +35,59 @@ import forge.view.arcane.CardPanel;
  * @version $Id: Animation.java 24769 2014-02-09 13:56:04Z Hellfish $
  */
 public abstract class Animation {
-    /** Constant <code>TARGET_MILLIS_PER_FRAME=30</code>. */
-    private static final long TARGET_MILLIS_PER_FRAME = 30;
+    private static final int TARGET_MILLIS_PER_FRAME = 16;
 
-    /** Constant <code>timer</code>. */
-    private static final Timer timer = new Timer("Animation", true);
+    private final Timer frameTimer;
+    private long startNanos;
+    private boolean started;
+    private boolean finished;
 
-    private final long delay;
-
-    private final TimerTask timerTask;
-    private FrameTimer frameTimer;
-    private long elapsed;
-
-    /**
-     * Constructor for Animation, with a default delay of zero.
-     * 
-     * @param duration
-     *            the duration, in milliseconds, for which the animation will
-     *            run.
-     */
     private Animation(final long duration) {
         this(duration, 0);
     }
 
-    /**
-     * Constructor for Animation.
-     * 
-     * @param duration
-     *            the duration, in milliseconds, for which the animation will
-     *            run.
-     * @param delay
-     *            the delay, in milliseconds, between subsequent
-     *            {@link #update(float)} calls while the animation is running.
-     */
     private Animation(final long duration, final long delay) {
-        this.delay = delay;
-        timerTask = new TimerTask() {
-            @Override public void run() {
-                if (frameTimer == null) {
-                    onStart();
-                    frameTimer = new FrameTimer();
-                }
-                elapsed += frameTimer.getTimeSinceLastFrame();
-                if (elapsed >= duration) {
-                    cancel();
-                    elapsed = duration;
-                }
-                update(elapsed / (float) duration);
-                if (elapsed == duration) {
-                    onEnd();
-                }
+        frameTimer = new Timer(TARGET_MILLIS_PER_FRAME, e -> {
+            if (finished) {
+                return;
             }
-        };
+
+            if (!started) {
+                started = true;
+                startNanos = System.nanoTime();
+                onStart();
+            }
+
+            final double elapsed =
+                    (System.nanoTime() - startNanos) / 1_000_000.0;
+
+            final float progress = (float) Math.min(
+                    1.0, elapsed / Math.max(1L, duration));
+
+            final float eased =
+                    progress * progress * (3f - 2f * progress);
+
+            update(eased);
+
+            if (progress >= 1f) {
+                cancel();
+            }
+        });
+
+        frameTimer.setInitialDelay((int) Math.max(0L, delay));
+        frameTimer.setCoalesce(true);
     }
 
-    /**
-     * Starts the animation.
-     */
     protected final void run() {
-        timer.scheduleAtFixedRate(timerTask, delay, TARGET_MILLIS_PER_FRAME);
+        if (EventQueue.isDispatchThread()) {
+            frameTimer.start();
+        } else {
+            EventQueue.invokeLater(frameTimer::start);
+        }
     }
 
     /**
-     * Called every {@link #delay} ms while the animation is running.
+     * Called once per frame while the animation is running.
      * 
      * @param percentage
      *            a float.
@@ -109,7 +98,17 @@ public abstract class Animation {
      * Cancel the animation.
      */
     protected final void cancel() {
-        timerTask.cancel();
+        if (!EventQueue.isDispatchThread()) {
+            EventQueue.invokeLater(this::cancel);
+            return;
+        }
+
+        if (finished) {
+            return;
+        }
+
+        finished = true;
+        frameTimer.stop();
         onEnd();
     }
 
@@ -135,52 +134,6 @@ public abstract class Animation {
      */
     private static void invokeLater(final Runnable runnable) {
         EventQueue.invokeLater(runnable);
-    }
-
-    /**
-     * Uses averaging of the time between the past few frames to provide smooth
-     * animation.
-     */
-    private static final class FrameTimer {
-        private static final int SAMPLES = 6;
-        private static final long MAX_FRAME = 100; // Max time for one frame, to
-                                                   // weed out spikes.
-
-        private long[] samples = new long[SAMPLES];
-        private int sampleIndex;
-
-        public FrameTimer() {
-            long currentTime = System.currentTimeMillis();
-            for (int i = SAMPLES - 1; i >= 0; i--) {
-                samples[i] = currentTime - (SAMPLES - i) * TARGET_MILLIS_PER_FRAME;
-            }
-        }
-
-        public long getTimeSinceLastFrame() {
-            long currentTime = System.currentTimeMillis();
-
-            int id = sampleIndex - 1;
-            if (id < 0) {
-                id += SAMPLES;
-            }
-
-            long timeSinceLastSample = currentTime - samples[id];
-
-            // If the slice was too big, advance all the previous times by the
-            // diff.
-            if (timeSinceLastSample > MAX_FRAME) {
-                long diff = timeSinceLastSample - MAX_FRAME;
-                for (int i = 0; i < SAMPLES; i++) {
-                    samples[i] += diff;
-                }
-            }
-
-            long timeSinceOldestSample = currentTime - samples[sampleIndex];
-            samples[sampleIndex] = currentTime;
-            sampleIndex = (sampleIndex + 1) % SAMPLES;
-
-            return timeSinceOldestSample / SAMPLES;
-        }
     }
 
     /**
